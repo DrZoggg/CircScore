@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">CircScore logo</title>
+  <desc id="desc">A clock dial with an oscillating teal-to-violet trace on a navy field.</desc>
+<defs>
+    <linearGradient id="field" x2="1" y2="1">
+      <stop stop-color="#0b1c30"/>
+      <stop offset="1" stop-color="#24274f"/>
+    </linearGradient>
+    <linearGradient id="trace">
+      <stop stop-color="#6ee6d3"/>
+      <stop offset="1" stop-color="#aca0ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="252" height="252" rx="57" fill="url(#field)" stroke="#394e70" stroke-width="4"/>
+  <circle cx="128" cy="128" r="84" fill="none" stroke="#637d99" stroke-width="3"/>
+  <path d="M44 128a84 84 0 0 1 84 -84m0 168a84 84 0 0 0 84 -84" fill="none" stroke="url(#trace)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M128 59v12m0 114v12M59 128h12m114 0h12" stroke="#a0c7d9" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M70 134C89 134 94 95 113 95s25 62 43 62c15 0 22 -29 30 -29" fill="none" stroke="url(#trace)" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="113" cy="95" r="6" fill="#d2fff0"/>
+  <circle cx="156" cy="157" r="5" fill="#d7ceff"/>
+</svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="612" viewBox="0 0 1000 612" role="img" aria-labelledby="title desc">
   <title id="title">CircScore scoring workflow</title>
-  <desc id="desc">From normalized expression and an investigator-defined CTB signature, estimate gene abundance, draw matched backgrounds, center every gene across observations, and subtract the centered signature mean from the centered background mean for each observation.</desc>
+  <desc id="desc">From normalized expression and a study-defined gene set, estimate gene abundance, draw matched backgrounds, center every gene across observations, and subtract the centered gene-set mean from the centered background mean for each observation.</desc>
 <defs>
     <linearGradient id="workflow-bg" x2="1" y2="1">
       <stop stop-color="#0d1d31"/>
@@ -14,7 +14,7 @@
     <rect x="504" y="77" width="461" height="72" rx="9" fill="#142e42" stroke="#42627a"/>
     <text x="54" y="107" font-size="23" font-weight="700" fill="#82e5d5">Normalized expression</text>
     <text x="54" y="134" font-size="20" fill="#c0d3e6">Genes × samples or cells</text>
-    <text x="524" y="107" font-size="23" font-weight="700" fill="#82e5d5">Investigator-defined CTB signature</text>
+    <text x="524" y="107" font-size="23" font-weight="700" fill="#82e5d5">Study-defined gene set</text>
     <text x="524" y="134" font-size="20" fill="#c0d3e6">Matched to expression matrix gene IDs</text>
     <path d="M48 234V302m0 36v68m0 36v68" fill="none" stroke="#547f8e" stroke-width="2"/>
     <g transform="translate(0 171)">
@@ -51,7 +51,7 @@
       <g transform="translate(108 20)" fill="none" stroke="#baaaff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 25H63m-53 0 6 9 10 -19 9 14 13 -17 10 7"/><circle cx="48" cy="12" r="2.5" fill="#b6a8ff"/></g>
       <path d="M197 21V67" stroke="#496078"/>
       <text x="220" y="35" fill="#f1f6ff" font-size="26" font-weight="700">Score each observation</text>
-      <text x="220" y="65" fill="#c5d6e8" font-size="22">Subtract the centered CTB mean from the centered background mean.</text>
+      <text x="220" y="65" fill="#c5d6e8" font-size="22">Subtract the centered gene-set mean from the centered background mean.</text>
     </g>
   </g>
 </svg>

@@ -2,37 +2,38 @@
 # CircScore | Context-specific circadian transcriptomic scoring
 # =============================================================================
 # Standalone R implementation of expression-matched, background-adjusted scoring.
-# The signature is supplied by the investigator and is not embedded in this file.
+# Supply a study-defined gene set for the biological state and circadian question.
 # See README.md and docs/method.md for input scales, assumptions and outputs.
 #
 # Parameters
 #   expr       Gene-by-observation real-valued matrix, numeric data frame, or
 #              Matrix::dgCMatrix. Unique gene and observation IDs are required.
-#   ctb_genes  Investigator-defined critical transition biomarker (CTB) gene IDs,
+#   gene_set   Study-defined gene IDs,
 #              in the same species and identifier namespace as rownames(expr).
 #   data_type  "bulk", "single_cell", or "microarray".
 #   seed       Integer RNG seed (default: 123L).
 #
 # Returns
-#   scores      Observation-level CircScore, S_random and S_CTB.
-#   diagnostics Signature coverage and scoring configuration.
+#   scores      Observation-level CircScore, S_random and S_set.
+#   diagnostics Gene set coverage and scoring configuration.
 #   bins        Expression-bin counts and background sampling counts.
 #
-# The scoring direction is S_random - S_CTB. The input dataset defines the
-# abundance bins and gene-wise centering reference; scores are dataset-relative.
+# The scoring direction is S_random - S_set. The input dataset defines the
+# abundance bins and gene-wise centering reference, so scores are dataset-relative.
 # =============================================================================
 
 calculate_circscore <- function(
     expr,
-    ctb_genes,
+    gene_set,
     data_type = c("bulk", "single_cell", "microarray"),
-    seed = 123L
+    seed = 123L,
+    ctb_genes = NULL
 ) {
   data_type <- match.arg(data_type)
   n_bins <- 100L
   n_rounds <- 1000L
   
-  # At least six genes in the input signature must match expression rows.
+  # At least six genes in the input set must match expression rows.
   min_matched_genes <- 6L
   valid_seed <- length(seed) == 1L && is.numeric(seed) && !is.complex(seed) &&
     is.finite(seed) && seed == floor(seed) &&
@@ -42,7 +43,7 @@ calculate_circscore <- function(
   }
   seed <- as.integer(seed)
 
-  # Validate matrix orientation, real-valued inputs, unique identifiers, and signature coverage.
+  # Validate matrix orientation, real-valued inputs, and unique identifiers.
   if (is.data.frame(expr)) {
     is_real_column <- vapply(
       expr, function(column) is.numeric(column) && !is.complex(column), logical(1)
@@ -78,20 +79,27 @@ calculate_circscore <- function(
   if (any(!is.finite(values))) {
     stop("The expression matrix contains NA, NaN, or infinite values. Check and resolve these values before scoring.", call. = FALSE)
   }
-  if (!is.character(ctb_genes) || !length(ctb_genes) || anyNA(ctb_genes) ||
-      any(!nzchar(trimws(ctb_genes)))) {
-    stop("ctb_genes must be a nonempty character vector of gene IDs with no missing values.", call. = FALSE)
+
+  # Accept the v1.0.0 named input for compatibility.
+  if (missing(gene_set)) {
+    gene_set <- ctb_genes
+  } else if (!missing(ctb_genes)) {
+    stop("Both gene_set and ctb_genes were supplied. Use a single gene set argument.", call. = FALSE)
+  }
+  if (!is.character(gene_set) || !length(gene_set) || anyNA(gene_set) ||
+      any(!nzchar(trimws(gene_set)))) {
+    stop("gene_set must be a nonempty character vector of gene IDs with no missing values.", call. = FALSE)
   }
 
-  requested_ctb <- unique(ctb_genes)
-  is_ctb <- gene_ids %in% requested_ctb
-  n_ctb <- sum(is_ctb)
-  matched_ctb <- gene_ids[is_ctb]
-  missing_ctb <- setdiff(requested_ctb, matched_ctb)
-  if (n_ctb < min_matched_genes) {
+  requested_genes <- unique(gene_set)
+  is_set_gene <- gene_ids %in% requested_genes
+  n_matched <- sum(is_set_gene)
+  matched_genes <- gene_ids[is_set_gene]
+  missing_genes <- setdiff(requested_genes, matched_genes)
+  if (n_matched < min_matched_genes) {
     stop(sprintf(
-      "Matched %d/%d signature genes. At least %d are required. Check the gene IDs, species, and expression matrix.",
-      n_ctb, length(requested_ctb), min_matched_genes
+      "Matched %d/%d gene set members. At least %d are required. Check the gene IDs, species, and expression matrix.",
+      n_matched, length(requested_genes), min_matched_genes
     ), call. = FALSE)
   }
 
@@ -131,7 +139,7 @@ calculate_circscore <- function(
     }
   }, add = TRUE)
 
-  # Step 2 bins genes by quantiles of E_i and counts signature genes in each bin.
+  # Step 2 bins genes by quantiles of E_i and counts matched set genes in each bin.
   # Merge repeated quantile boundaries so ties in abundance share a bin.
   boundaries <- unique(stats::quantile(
     abundance, probs = seq(0, 1, length.out = n_bins + 1L),
@@ -144,18 +152,18 @@ calculate_circscore <- function(
                   include.lowest = TRUE, right = FALSE)
   }
   bin_pool <- split(seq_len(nrow(expr)), bin_id)
-  ctb_per_bin <- vapply(bin_pool, function(indices) sum(is_ctb[indices]), integer(1))
+  set_genes_per_bin <- vapply(bin_pool, function(indices) sum(is_set_gene[indices]), integer(1))
 
-  # Draw as many genes as there are signature matches in each bin, without replacement within a round.
-  # Each round draws K genes, where K is the number of matched signature genes. All genes in a bin are eligible.
+  # Draw as many genes as there are set matches in each bin, without replacement within a round.
+  # Each round draws K genes, where K is the number of matched set genes. All genes in a bin are eligible.
   # Count each gene's selections over 1,000 rounds to compute S_random on centered values.
   set.seed(seed, kind = "Mersenne-Twister",
            normal.kind = "Inversion", sample.kind = "Rejection")
   background_counts <- numeric(nrow(expr))
-  for (bin_index in which(ctb_per_bin > 0L)) {
+  for (bin_index in which(set_genes_per_bin > 0L)) {
     candidates <- bin_pool[[bin_index]]
     for (round_index in seq_len(n_rounds)) {
-      drawn <- sample.int(length(candidates), size = ctb_per_bin[bin_index],
+      drawn <- sample.int(length(candidates), size = set_genes_per_bin[bin_index],
                           replace = FALSE)
       selected <- candidates[drawn]
       background_counts[selected] <- background_counts[selected] + 1
@@ -163,13 +171,13 @@ calculate_circscore <- function(
   }
 
   # Step 3 centers each gene across observations to obtain Z_iq = M_iq - mean_q(M_iq).
-  # S_CTB is the mean of Z_iq over the K matched signature genes.
+  # S_set is the mean of Z_iq over the K matched set genes.
   # S_random averages the centered expression of the K matched background genes across all 1,000 draws.
   # Weight the input matrix M by draw frequencies and subtract the weighted row means.
   # This gives the same result as weighting Z directly and preserves sparse storage.
   weights <- cbind(
-    S_random = background_counts / (as.double(n_ctb) * n_rounds),
-    S_CTB = as.numeric(is_ctb) / n_ctb
+    S_random = background_counts / (as.double(n_matched) * n_rounds),
+    S_set = as.numeric(is_set_gene) / n_matched
   )
   score_uncentered <- if (is_sparse) {
     Matrix::crossprod(weights, expr)
@@ -178,26 +186,26 @@ calculate_circscore <- function(
   }
   centering_offset <- as.numeric(crossprod(weights, gene_means))
   s_random <- as.numeric(score_uncentered[1L, ]) - centering_offset[1L]
-  s_ctb <- as.numeric(score_uncentered[2L, ]) - centering_offset[2L]
+  s_set <- as.numeric(score_uncentered[2L, ]) - centering_offset[2L]
 
-  # Step 4 subtracts S_CTB from S_random to obtain CircScore.
+  # Step 4 subtracts S_set from S_random to obtain CircScore.
   # Scores follow the input column order and are keyed by observation_id.
   scores <- data.frame(
     observation_id = observation_ids,
-    CircScore = s_random - s_ctb,
+    CircScore = s_random - s_set,
     S_random = s_random,
-    S_CTB = s_ctb,
+    S_set = s_set,
     stringsAsFactors = FALSE
   )
   diagnostics <- list(
     data_type = data_type,
     n_genes = nrow(expr),
     n_observations = ncol(expr),
-    n_ctb_requested = length(requested_ctb),
-    n_ctb_matched = n_ctb,
-    ctb_match_fraction = n_ctb / length(requested_ctb),
-    matched_ctb_genes = matched_ctb,
-    missing_ctb_genes = missing_ctb,
+    n_requested = length(requested_genes),
+    n_matched = n_matched,
+    match_fraction = n_matched / length(requested_genes),
+    matched_genes = matched_genes,
+    missing_genes = missing_genes,
     min_matched_genes = min_matched_genes,
     binning_method = "frequency",
     n_bins_requested = n_bins,
@@ -208,9 +216,19 @@ calculate_circscore <- function(
   bins <- data.frame(
     bin = as.integer(names(bin_pool)),
     n_genes = unname(lengths(bin_pool)),
-    n_ctb_genes = unname(ctb_per_bin),
-    n_background_draws = as.double(ctb_per_bin) * n_rounds,
+    n_set_genes = unname(set_genes_per_bin),
+    n_background_draws = as.double(set_genes_per_bin) * n_rounds,
     row.names = NULL
   )
+
+  # Preserve the v1.0.0 output names as aliases for existing callers.
+  scores$S_CTB <- scores$S_set
+  diagnostics$n_ctb_requested <- diagnostics$n_requested
+  diagnostics$n_ctb_matched <- diagnostics$n_matched
+  diagnostics$ctb_match_fraction <- diagnostics$match_fraction
+  diagnostics$matched_ctb_genes <- diagnostics$matched_genes
+  diagnostics$missing_ctb_genes <- diagnostics$missing_genes
+  bins$n_ctb_genes <- bins$n_set_genes
+
   list(scores = scores, diagnostics = diagnostics, bins = bins)
 }

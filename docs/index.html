@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070d1a">
+  <title>CircScore — Computational Chronobiology</title>
+  <meta name="description" content="Score a study-defined gene set across samples or cells to investigate circadian disruption in the disease or biological state of interest. Standalone R software.">
+  <link rel="canonical" href="https://drzoggg.github.io/CircScore/">
+  <link rel="icon" type="image/svg+xml" href="media/circscore-logo.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CircScore — Computational Chronobiology">
+  <meta property="og:description" content="Decode circadian-associated molecular perturbations. Explore the method, read the documentation and download CircScore for R.">
+  <meta property="og:url" content="https://drzoggg.github.io/CircScore/">
+  <meta property="og:image" content="https://drzoggg.github.io/CircScore/media/circscore-social.png">
+  <meta property="og:image:alt" content="CircScore and its original molecular orbit artwork">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+    "name": "CircScore",
+    "applicationCategory": "ScientificApplication",
+    "programmingLanguage": "R",
+    "runtimePlatform": "R",
+    "softwareVersion": "1.1.0",
+    "description": "A cohort-relative scoring framework for a study-defined gene set selected to investigate circadian disruption in the disease or biological state of interest.",
+    "url": "https://drzoggg.github.io/CircScore/",
+    "image": "https://drzoggg.github.io/CircScore/media/circscore-social.png",
+    "codeRepository": "https://github.com/DrZoggg/CircScore",
+    "downloadUrl": "https://github.com/DrZoggg/CircScore/archive/refs/tags/v1.1.0.zip"
+  }
+  </script>
+  <script defer src="site.js"></script>
+  <script defer src="orbit.js"></script>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to overview</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+      <symbol id="repo" viewBox="0 0 24 24"><path d="M5 3.5h14v17H6.5A2.5 2.5 0 0 1 4 18V6a2.5 2.5 0 0 1 2.5-2.5M4 17a2.5 2.5 0 0 1 2.5-2.5H19M9 7h5"/></symbol>
+      <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></symbol>
+    </defs>
+  </svg>
+  <div class="opening" id="top">
+    <header class="mast frame">
+      <a class="wordmark" href="#top" aria-label="CircScore home"><img src="media/circscore-logo.svg" alt="" width="36" height="36">CircScore</a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#applications">Applications</a>
+        <a href="#documentation">Documentation</a>
+      </nav>
+      <a class="repo-link" href="https://github.com/DrZoggg/CircScore"><svg class="icon" aria-hidden="true"><use href="#repo"/></svg>GitHub<svg class="icon small" aria-hidden="true"><use href="#external"/></svg></a>
+      <details class="mobile-nav">
+        <summary>Menu <span aria-hidden="true"></span></summary>
+        <nav aria-label="Mobile navigation">
+          <a href="#overview">Overview</a><a href="#methodology">Methodology</a><a href="#applications">Applications</a><a href="#quick-start">Quick start</a><a href="#documentation">Documentation</a><a href="#citation">Citation &amp; source code</a><a href="https://github.com/DrZoggg/CircScore">GitHub repository ↗</a>
+        </nav>
+      </details>
+    </header>
+    <section class="hero frame" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="discipline">Computational Chronobiology</p>
+        <h1 id="hero-title">CircScore</h1>
+        <p class="hero-line">Decode circadian-associated molecular perturbations.</p>
+        <p class="hero-desc">Score a study-defined gene set across samples or cells to investigate circadian disruption in a biological context.</p>
+        <div class="actions">
+          <a class="button primary" href="#methodology">Explore the method <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="button text-button" href="#quick-start">Quick start <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <div id="orbit-stage" class="orbit-stage" role="img" aria-label="Circadian Molecular Orbit, an original generative artwork inspired by oscillation and transcriptomic structure">
+        <img class="orbit-poster" src="media/orbit-poster.webp" width="2400" height="1560" alt="" fetchpriority="high">
+        <canvas id="orbit-canvas" aria-hidden="true"></canvas>
+      </div>
+    </section>
+    <div class="hero-legend frame">
+      <div class="figure-caption"><span class="dial" aria-hidden="true"></span><div><strong>Circadian Molecular Orbit</strong><span>Generative artwork</span></div></div>
+      <div class="orbit-controls" role="group" aria-label="Artwork phases">
+        <button type="button" data-orbit-phase="0" aria-pressed="true">Rhythm</button>
+        <button type="button" data-orbit-phase="1" aria-pressed="false">Perturbation</button>
+        <button type="button" data-orbit-phase="2" aria-pressed="false">Expression</button>
+        <button type="button" data-orbit-phase="3" aria-pressed="false">Scoring</button>
+        <button id="orbit-toggle" type="button" aria-label="Pause animation" data-paused="false"><span aria-hidden="true"></span></button>
+      </div>
+      <span id="orbit-phase-label" class="sr-only">Rhythm</span>
+    </div>
+  </div>
+  <main class="content">
+    <section id="overview" class="section overview frame" aria-labelledby="overview-heading">
+      <h2 id="overview-heading"><span class="section-number">01</span>Overview</h2>
+      <div>
+        <p class="statement">One gene set for the question. One score per observation.</p>
+        <p>CircScore measures the relative expression of a study-defined gene set selected to investigate circadian disruption in the disease or biological state of interest. Select genes for the tissue, cell population, disease stage and research question. The set can include genes whose circadian functions are unknown. Its association with disruption is a hypothesis to evaluate in that context.</p>
+        <p>The standalone R function compares centered expression of the gene set with an abundance-matched background and returns one value for each observation. The observations in the run define the reference.</p>
+      </div>
+    </section>
+    <section id="methodology" class="section method" aria-labelledby="method-heading">
+      <div class="frame">
+        <header class="section-head"><h2 id="method-heading"><span class="section-number">02</span>Methodology</h2><a class="link-arrow" href="https://github.com/DrZoggg/CircScore/blob/main/docs/method.md">Method reference <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></header>
+        <div class="method-workbench">
+          <div class="method-selector" aria-label="Method stages">
+            <button type="button" data-method="abundance" aria-pressed="true">Estimate abundance<span>↗</span></button>
+            <button type="button" data-method="background" aria-pressed="false">Match the background<span>↗</span></button>
+            <button type="button" data-method="centering" aria-pressed="false">Center expression<span>↗</span></button>
+            <button type="button" data-method="scoring" aria-pressed="false">Compute the score<span>↗</span></button>
+          </div>
+          <div class="method-panels">
+            <article class="method-panel" id="abundance">
+              <div class="diagram" aria-hidden="true"><svg viewBox="0 0 400 84"><path class="guide" d="M14 69H386"/><path class="stems" d="M25 69v-9m20 9V49m20 20V38m20 31V49m20 20V29m20 40V39m20 30V32m20 37V44m20 25V26m20 43V44m20 25V31m20 38V23m20 46V27m20 42V16m20 53V28m20 41V13m20 56V22m20 47V11"/><path class="trace" d="M21 53C97 48 117 42 160 39S265 28 377 18"/></svg></div>
+              <h3>Estimate gene abundance</h3>
+              <p>Bulk RNA-seq and microarrays use each gene’s mean across observations. Single-cell data use the base-2 transformation below for binning, with cells indexed by <i>q</i>.</p>
+              <math display="block" aria-label="E i equals log base two of one plus the average across cells of ten times two to the M i q minus one"><msub><mi>E</mi><mi>i</mi></msub><mo>=</mo><msub><mi>log</mi><mn>2</mn></msub><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>q</mi></munder><mn>10</mn><mo>(</mo><msup><mn>2</mn><msub><mi>M</mi><mrow><mi>i</mi><mi>q</mi></mrow></msub></msup><mo>−</mo><mn>1</mn><mo>)</mo><mo>)</mo></math>
+            </article>
+            <article class="method-panel" id="background">
+              <div class="diagram" aria-hidden="true"><svg viewBox="0 0 400 84"><path class="guide" d="M14 69H386"/><path class="bins" d="M24 63V46h44v17Zm63 0V36h44v27Zm63 0V25h44v38Zm63 0V32h44v31Zm63 0V18h44v45Zm63 0V11h44v52Z"/><g class="sample-points"><circle cx="46" cy="50" r="4"/><circle cx="109" cy="41" r="4"/><circle cx="172" cy="31" r="4"/><circle cx="235" cy="39" r="4"/><circle cx="298" cy="25" r="4"/><circle cx="361" cy="19" r="4"/></g></svg></div>
+              <h3>Draw a matched background</h3>
+              <p>Assign genes to up to 100 abundance bins. In each of 1,000 rounds, sample the same number of genes from each bin as there are matched set members in it. All genes in that bin are eligible, including set members. Sampling within a round uses no replacement.</p>
+              <p class="formula-line"><i>K</i><sub>b</sub> matched genes → <i>K</i><sub>b</sub> background genes</p>
+            </article>
+            <article class="method-panel" id="centering">
+              <div class="diagram" aria-hidden="true"><svg viewBox="0 0 400 84"><path class="guide" d="M14 43H386"/><path class="trace" d="M14 61C41 61 50 14 79 20S120 76 147 64 190 6 216 20 254 76 285 59 331 9 355 24 371 44 386 43"/></svg></div>
+              <h3>Center each gene</h3><p>Subtract each gene’s mean across the supplied samples or cells. Centering uses the original expression scale in every platform branch.</p>
+              <math display="block" aria-label="Z i q equals M i q minus the mean of M for gene i"><msub><mi>Z</mi><mrow><mi>i</mi><mi>q</mi></mrow></msub><mo>=</mo><msub><mi>M</mi><mrow><mi>i</mi><mi>q</mi></mrow></msub><mo>−</mo><msub><mover><mi>M</mi><mo>¯</mo></mover><mi>i</mi></msub></math>
+            </article>
+            <article class="method-panel" id="scoring">
+              <div class="diagram" aria-hidden="true"><svg viewBox="0 0 400 84"><path class="guide" d="M14 43H386"/><path class="trace" d="M14 37C59 48 84 18 124 28S186 56 231 44 294 17 335 32 371 49 386 41"/><path class="trace second" d="M14 55C59 65 84 38 124 45S186 69 231 56 294 38 335 50 371 67 386 58"/></svg></div>
+              <h3>Subtract the gene-set mean</h3><p>For each observation, average the centered background across all draws and subtract the mean centered expression of the gene set. Positive values indicate lower centered expression of the gene set relative to the matched background.</p>
+              <math display="block" aria-label="CircScore q equals S random q minus S set q"><msub><mtext>CircScore</mtext><mi>q</mi></msub><mo>=</mo><msub><mi>S</mi><mtext>random,q</mtext></msub><mo>−</mo><msub><mi>S</mi><mtext>set,q</mtext></msub></math>
+            </article>
+          </div>
+        </div>
+        <a class="link-arrow method-download" href="media/circscore-workflow.svg">Open the complete workflow <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+    </section>
+    <section id="applications" class="section applications frame" aria-labelledby="apps-heading">
+      <h2 id="apps-heading"><span class="section-number">03</span>Applications</h2>
+      <div class="applications-list">
+        <article><h3>Bulk RNA-seq</h3><p>Compare samples on the same normalized gene-level expression scale. Score the groups together to retain shifts between them.</p><code>bulk</code></article>
+        <article><h3>Single-cell RNA-seq</h3><p>Score cells using nonnegative, compatible log-normalized expression. Sparse matrices retain sparse storage. Account for sample or donor replication in downstream inference.</p><code>single_cell</code></article>
+        <article><h3>Microarray</h3><p>Use normalized gene-level intensities. Resolve probes and duplicate gene IDs before matching the gene set.</p><code>microarray</code></article>
+      </div>
+    </section>
+    <section id="quick-start" class="section quick" aria-labelledby="quick-heading">
+      <div class="frame quick-layout">
+        <div><h2 id="quick-heading"><span class="section-number">04</span>Quick start</h2><p>Download the release, extract it and open that directory in R. Supply a normalized gene-by-sample CSV and a text file containing one selected gene ID per line.</p><a class="link-arrow" href="https://github.com/DrZoggg/CircScore/archive/refs/tags/v1.1.0.zip">Download source ZIP <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="code-field"><div class="code-head"><span>R <b> / </b> Bulk RNA-seq</span><button class="copy" data-copy="quick-code" type="button"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span>Copy code</span></button></div>
+          <pre tabindex="0"><code id="quick-code"><span class="fn">source</span>(<span class="str">"CircScore.R"</span>)
+
+expr &lt;- <span class="fn">read.csv</span>(<span class="str">"normalized_expression.csv"</span>,
+                 row.names = 1, check.names = FALSE)
+gene_set &lt;- <span class="fn">readLines</span>(<span class="str">"my_gene_set.txt"</span>)
+
+result &lt;- <span class="fn">calculate_circscore</span>(expr, gene_set,
+                              data_type = <span class="str">"bulk"</span>)
+<span class="fn">head</span>(result$scores)</code></pre>
+        </div>
+      </div>
+    </section>
+    <section id="documentation" class="section documentation frame" aria-labelledby="docs-heading">
+      <div><h2 id="docs-heading"><span class="section-number">05</span>Documentation</h2><a class="link-arrow" href="https://github.com/DrZoggg/CircScore/blob/main/docs/method.md">Read the method reference <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div>
+      <div class="reference-list">
+        <details open><summary>Input requirements</summary><p>Use a numeric matrix, numeric data frame or <code>Matrix::dgCMatrix</code> with genes in rows, observations in columns, unique nonempty identifiers and finite expression values. Use at least two observations and six matched genes from the study-defined set. Supply a broad gene universe for background matching.</p><p>Gene-set and expression IDs must share a species and namespace. Verify the single-cell normalization and log base before scoring. Raw counts, residuals and low-dimensional embeddings are unsuitable inputs.</p></details>
+        <details><summary>Parameters &amp; reproducibility</summary><p><code>data_type</code> defaults to <code>"bulk"</code>. The sampling seed defaults to <code>123L</code>. The implementation requests 100 quantile bins and uses 1,000 rounds. Tied boundaries can reduce the occupied bin count. Record the seed, gene order, normalization, gene-set definition and software revision.</p></details>
+        <details><summary>Outputs &amp; diagnostics</summary><p><code>scores</code> reports <code>observation_id</code>, <code>CircScore</code>, <code>S_random</code> and <code>S_set</code> in input column order. Inspect <code>diagnostics</code> for settings, <code>match_fraction</code> and <code>missing_genes</code>. The <code>bins</code> table reports per-bin matches in <code>n_set_genes</code> and the total background selections.</p></details>
+        <details><summary>Interpretation &amp; scope</summary><p>Centering makes the mean score zero within each run, up to rounding. Analyze intended comparison groups together on a compatible scale. Disease associations require validation in the chosen context. Estimating circadian phase, amplitude or clinical thresholds requires separate evidence.</p></details>
+      </div>
+    </section>
+    <section id="citation" class="section citation" aria-labelledby="citation-heading">
+      <div class="frame citation-layout">
+        <h2 id="citation-heading"><span class="section-number">06</span>Citation &amp; source code</h2>
+        <div><p class="cite-text"><cite>CircScore</cite> (v1.1.0) [Computer software]. GitHub.</p><p>Reference the release or commit used in your analysis.</p>
+        <div class="actions"><a class="button primary" href="https://github.com/DrZoggg/CircScore/releases/tag/v1.1.0">Versioned release <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><a class="button text-button" href="https://github.com/DrZoggg/CircScore/blob/v1.1.0/CircScore.R">R source <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div></div>
+      </div>
+    </section>
+  </main>
+  <footer class="frame"><a class="wordmark" href="#top"><img src="media/circscore-logo.svg" alt="" width="32" height="32">CircScore</a><span>Computational Chronobiology</span><a class="link-arrow" href="#top">Back to top ↑</a></footer>
+  <span id="feedback" class="sr-only" role="status"></span>
+</body>
+</html>

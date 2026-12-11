@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="612" viewBox="0 0 1000 612" role="img" aria-labelledby="title desc">
+  <title id="title">CircScore scoring workflow</title>
+  <desc id="desc">From normalized expression and a study-defined gene set, estimate gene abundance, draw matched backgrounds, center every gene across observations, and subtract the centered gene-set mean from the centered background mean for each observation.</desc>
+<defs>
+    <linearGradient id="workflow-bg" x2="1" y2="1">
+      <stop stop-color="#0d1d31"/>
+      <stop offset="1" stop-color="#1b2441"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="612" rx="16" fill="url(#workflow-bg)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="34" y="54" font-size="32" font-weight="700" fill="#f4f8ff">From expression to CircScore</text>
+    <rect x="34" y="77" width="450" height="72" rx="9" fill="#142e42" stroke="#42627a"/>
+    <rect x="504" y="77" width="461" height="72" rx="9" fill="#142e42" stroke="#42627a"/>
+    <text x="54" y="107" font-size="23" font-weight="700" fill="#82e5d5">Normalized expression</text>
+    <text x="54" y="134" font-size="20" fill="#c0d3e6">Genes × samples or cells</text>
+    <text x="524" y="107" font-size="23" font-weight="700" fill="#82e5d5">Study-defined gene set</text>
+    <text x="524" y="134" font-size="20" fill="#c0d3e6">Matched to expression matrix gene IDs</text>
+    <path d="M48 234V302m0 36v68m0 36v68" fill="none" stroke="#547f8e" stroke-width="2"/>
+    <g transform="translate(0 171)">
+      <rect x="85" y="0" width="880" height="88" rx="10" fill="#192c44" stroke="#344d68"/>
+      <circle cx="48" cy="44" r="19" fill="#122b41" stroke="#77e1ce" stroke-width="1.5"/>
+      <text x="48" y="51" font-size="19" font-weight="700" text-anchor="middle" fill="#77e1ce">1</text>
+      <g transform="translate(108 20)" fill="none" stroke="#77e1ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 41H60M6 11V41m9 -10v6m10 -19v19m10 -13v13m10 -27v27m10 -21v21"/></g>
+      <path d="M197 21V67" stroke="#496078"/>
+      <text x="220" y="35" fill="#f1f6ff" font-size="26" font-weight="700">Estimate gene abundance</text>
+      <text x="220" y="65" fill="#c5d6e8" font-size="22">Use platform-specific gene expression means.</text>
+    </g>
+    <g transform="translate(0 275)">
+      <rect x="85" y="0" width="880" height="88" rx="10" fill="#192c44" stroke="#344d68"/>
+      <circle cx="48" cy="44" r="19" fill="#122b41" stroke="#77e1ce" stroke-width="1.5"/>
+      <text x="48" y="51" font-size="19" font-weight="700" text-anchor="middle" fill="#77e1ce">2</text>
+      <g transform="translate(108 20)" fill="none" stroke="#77e1ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14H20V38H7Zm22 0H42V38H29Zm22 0H64V38H51ZM7 26H20m9 5h13m9 -11h13"/><circle cx="13.5" cy="31" r="2" fill="#77e1ce"/><circle cx="35.5" cy="24" r="2" fill="#77e1ce"/><circle cx="57.5" cy="31" r="2" fill="#77e1ce"/></g>
+      <path d="M197 21V67" stroke="#496078"/>
+      <text x="220" y="35" fill="#f1f6ff" font-size="26" font-weight="700">Draw matched backgrounds</text>
+      <text x="220" y="65" fill="#c5d6e8" font-size="22">Use up to 100 abundance bins and 1,000 sampling rounds.</text>
+    </g>
+    <g transform="translate(0 379)">
+      <rect x="85" y="0" width="880" height="88" rx="10" fill="#192c44" stroke="#344d68"/>
+      <circle cx="48" cy="44" r="19" fill="#122b41" stroke="#77e1ce" stroke-width="1.5"/>
+      <text x="48" y="51" font-size="19" font-weight="700" text-anchor="middle" fill="#77e1ce">3</text>
+      <g transform="translate(108 20)" fill="none" stroke="#77e1ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 26H64" stroke-dasharray="3 4"/><path d="M10 32l12 -14 14 20 14 -25 12 8"/><circle cx="36" cy="38" r="2" fill="#77e1ce"/></g>
+      <path d="M197 21V67" stroke="#496078"/>
+      <text x="220" y="35" fill="#f1f6ff" font-size="26" font-weight="700">Center each gene</text>
+      <text x="220" y="65" fill="#c5d6e8" font-size="22">Subtract its mean across the input observations.</text>
+    </g>
+    <g transform="translate(0 483)">
+      <rect x="85" y="0" width="880" height="88" rx="10" fill="#252d50" stroke="#8275c5"/>
+      <circle cx="48" cy="44" r="19" fill="#122b41" stroke="#baaaff" stroke-width="1.5"/>
+      <text x="48" y="51" font-size="19" font-weight="700" text-anchor="middle" fill="#baaaff">4</text>
+      <g transform="translate(108 20)" fill="none" stroke="#baaaff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 25H63m-53 0 6 9 10 -19 9 14 13 -17 10 7"/><circle cx="48" cy="12" r="2.5" fill="#b6a8ff"/></g>
+      <path d="M197 21V67" stroke="#496078"/>
+      <text x="220" y="35" fill="#f1f6ff" font-size="26" font-weight="700">Score each observation</text>
+      <text x="220" y="65" fill="#c5d6e8" font-size="22">Subtract the centered gene-set mean from the centered background mean.</text>
+    </g>
+  </g>
+</svg>

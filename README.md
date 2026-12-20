@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://drzoggg.github.io/CircScore/">
+  <a href="https://drgezhang.com/circscore/">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="assets/circscore-banner.svg">
       <img src="assets/circscore-banner.gif" width="1280" alt="CircScore — Computational Chronobiology. Decode circadian-associated molecular perturbations.">
@@ -8,11 +8,12 @@
 </p>
 
 <p align="center">
-  <a href="https://drzoggg.github.io/CircScore/"><strong>Project website</strong></a>
+  <a href="https://drgezhang.com/circscore/"><strong>Project website</strong></a>
   · <a href="https://github.com/DrZoggg/CircScore/releases/latest">Download release</a>
   · <a href="#quick-start">Quick start</a>
   · <a href="docs/method.md">Method reference</a>
   · <a href="#citation">Citation</a>
+  · <a href="https://drgezhang.com/">Ge Zhang</a>
 </p>
 
 ## Overview
@@ -21,13 +22,13 @@
 
 Choose genes that address your question about circadian disruption in the disease or biological state of interest. Tissue, cell population and disease stage can inform the selection. Genes may reflect downstream responses, and prior evidence of rhythmic expression for each member is optional. The biological interpretation depends on the rationale for the set and the observations scored together.
 
-<a href="https://drzoggg.github.io/CircScore/"><img src="assets/circscore-orbit-atlas.webp" width="1280" alt="Four forms of the Circadian Molecular Orbit. An ordered rhythm bends under perturbation, resolves into an expression matrix, and gathers into the CircScore clock and wave."></a>
+<a href="https://drgezhang.com/circscore/"><img src="assets/circscore-orbit-atlas.webp" width="1280" alt="Four forms of the Circadian Molecular Orbit. An ordered rhythm bends under perturbation, resolves into an expression matrix, and gathers into the CircScore clock and wave."></a>
 
-*Circadian Molecular Orbit* is generative artwork inspired by oscillation and transcriptomic structure. [Explore the interactive orbit](https://drzoggg.github.io/CircScore/) · [Watch the 22-second recording](https://drzoggg.github.io/CircScore/media/circscore-orbit.webm) · [View the high-resolution artwork](https://drzoggg.github.io/CircScore/media/orbit-poster.webp)
+*Circadian Molecular Orbit* is generative artwork inspired by oscillation and transcriptomic structure. [Explore the interactive orbit](https://drgezhang.com/circscore/) · [Watch the 22-second recording](https://drzoggg.github.io/CircScore/media/circscore-orbit.webm) · [View the high-resolution artwork](https://drgezhang.com/circscore/media/orbit-poster.webp)
 
 ## Quick start
 
-Download the [source ZIP](https://github.com/DrZoggg/CircScore/archive/refs/tags/v1.1.0.zip) and open the extracted directory in R. Use your own expression matrix and a text file with one selected gene ID per line. The function runs directly from [CircScore.R](CircScore.R). Sparse `dgCMatrix` input requires the `Matrix` package.
+Download [CircScore.R](https://drgezhang.com/circscore/v1.1.0/CircScore.R) directly or get the [source ZIP](https://github.com/DrZoggg/CircScore/archive/refs/tags/v1.1.0.zip) and extract it. Open the directory containing CircScore.R in R. Use your own expression matrix and a text file with one selected gene ID per line. The function runs directly from [CircScore.R](CircScore.R). Sparse `dgCMatrix` input requires the `Matrix` package.
 
 ```r
 source("CircScore.R")

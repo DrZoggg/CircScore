@@ -1,6 +1,6 @@
 # CircScore method reference
 
-[Repository overview](../README.md) · [R implementation](../CircScore.R)
+[CircScore website](https://drgezhang.com/circscore/) · [Repository overview](../README.md) · [R implementation](../CircScore.R)
 
 CircScore computes an abundance-matched expression contrast for a study-defined gene set. Select genes to investigate circadian disruption in the disease or biological state of interest, taking tissue, cell type and disease stage into account. The set can include downstream responses as well as genes with established circadian roles. The algorithm returns one score per sample or cell.
 
